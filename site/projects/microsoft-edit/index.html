@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microsoft Edit: Zero-width regex replacement · Technical Project Portfolio</title>
+  <meta name="description" content="A scoped upstream contribution to Microsoft Edit's regex replacement behavior, with regression cases shipped in v2.0.0.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell"><a href="../../">Portfolio <span>· Mihnea-Teodor Stoica</span></a></div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <p class="back"><a href="../../">Back to projects</a></p>
+    <article>
+      <h1>Microsoft Edit: Zero-width regex replacement</h1>
+      <section>
+        <h2>Motivation</h2>
+        <p>A regular expression can match a position, such as a line end, without consuming any text. After inserting replacement text at that position, the editor needs to move the search past the match rather than revisit the same boundary.</p>
+      </section>
+      <section>
+        <h2>Design</h2>
+        <p>After a replacement, the shipped replace-all loop resumes from the end of the actual edit, which can differ from the displayed cursor position. For a zero-width match, it advances one grapheme: one editor cursor step rather than one byte. If no forward step is possible, replace-all stops. Single replace uses the same advancement helper before selecting the next match.</p>
+      </section>
+      <section>
+        <h2>My contributions</h2>
+        <p>I submitted the <a href="https://github.com/microsoft/edit/commit/40e84a4c0cf20deecb9e99d43063020695fe21de">initial patch and regression coverage</a> in upstream PR #815. Maintainer <code>lhecker</code> reworked the offset handling and tests for the shipped fix. This was a contribution to the upstream editor, not authorship of the editor or its regex engine.</p>
+      </section>
+      <section>
+        <h2>Evidence</h2>
+        <p>PR #815 merged upstream and is part of v2.0.0. The release includes separate assertions for single replace and replace-all. In the released <code>replace_all_zero_width</code> fixture, with final-newline mode on, inserting <code>x</code> at line-end matches in a two-line buffer asserts three output lines: <code>ax</code>, <code>bx</code>, and <code>x</code>. This is the regression's expected output, not a new execution or performance measurement.</p>
+      </section>
+      <section>
+        <h2>Limitations</h2>
+        <p>The progress rule addresses this replacement path. It does not enumerate every possible overlapping match: advancing after an empty match can skip a nonempty alternative at the same position.</p>
+      </section>
+      <section>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://github.com/microsoft/edit">Microsoft Edit upstream repository</a></li>
+          <li><a href="https://github.com/microsoft/edit/pull/815">Merged upstream PR #815 and review history</a></li>
+          <li><a href="https://github.com/microsoft/edit/releases/tag/v2.0.0">Microsoft Edit v2.0.0 release</a></li>
+          <li><a href="https://raw.githubusercontent.com/microsoft/edit/d3f86975dc3c1298bf7300dbdf409a1df8d8b2b7/crates/edit/src/buffer/mod.rs">Pinned buffer implementation and regression tests (Rust source)</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

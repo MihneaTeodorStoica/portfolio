@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical Project Portfolio · Mihnea-Teodor Stoica</title>
-  <meta name="description" content="Three engineering case studies by Mihnea-Teodor Stoica: recursive embeddings, an offline terminal client, and adaptive display brightness.">
+  <meta name="description" content="Technical projects by Mihnea-Teodor Stoica: embedding research, developer tools, Linux desktop software, and an upstream editor contribution.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -16,7 +16,7 @@
   <main class="shell" id="main" tabindex="-1">
     <div class="intro measure">
       <h1>Technical Project Portfolio</h1>
-      <p>I built a recursive embedding model, an offline browsing mode for a terminal judging client, and an adaptive brightness controller for KDE Plasma.</p>
+      <p>I build and test embedding models, terminal and notebook tools, and Linux desktop software, and contribute fixes to upstream projects.</p>
     </div>
     <ol class="projects" aria-label="Projects">
       <li>
@@ -26,13 +26,23 @@
       </li>
       <li>
         <h2><a href="projects/nitro-ai-judge-cli/">Nitro AI Judge CLI</a></h2>
-        <p>How can a terminal client browse saved contest data without implying that the data is current?</p>
+        <p>Browse saved contest data from a terminal without signing in or presenting cached output as current.</p>
         <p class="evidence-note"><strong>Evidence:</strong> The v3.1.5 client lists a cached synthetic task and reports when the cache needs a refresh.</p>
       </li>
       <li>
         <h2><a href="projects/sunlight/">Sunlight</a></h2>
-        <p>How should a desktop brightness controller return to its automatic target after a manual adjustment?</p>
+        <p>Adjust display brightness on KDE Plasma without immediately undoing manual changes.</p>
         <p class="evidence-note"><strong>Evidence:</strong> With a 30-minute half-life, a synthetic 20% manual setting headed toward an 80% target yields a 50% suggestion at 30 minutes.</p>
+      </li>
+      <li>
+        <h2><a href="projects/jupyterlab-save-py/">JupyterLab Save Py</a></h2>
+        <p>Export notebook cells to a Python file next to the notebook on the Jupyter server.</p>
+        <p class="evidence-note"><strong>Evidence:</strong> The PyPI 0.1.3 source archive contains an exact match for the pinned export implementation.</p>
+      </li>
+      <li>
+        <h2><a href="projects/microsoft-edit/">Microsoft Edit: Zero-width regex replacement</a></h2>
+        <p>Keep replacement moving when a regex matches a position without consuming any text.</p>
+        <p class="evidence-note"><strong>Evidence:</strong> The fix from upstream PR #815 shipped in v2.0.0 with regression tests for single replace and replace-all.</p>
       </li>
     </ol>
   </main>
