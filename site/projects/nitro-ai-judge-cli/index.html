@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nitro AI Judge CLI · Technical Project Portfolio</title>
+  <meta name="description" content="How the v3.1.5 terminal client keeps saved contest selection and cached output distinct from live results.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell"><a href="../../">Portfolio <span>· Mihnea-Teodor Stoica</span></a></div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <p class="back"><a href="../../">Back to projects</a></p>
+    <article>
+      <h1>Nitro AI Judge CLI</h1>
+      <section>
+        <h2>Motivation</h2>
+        <p>People working in a terminal should be able to inspect previously saved contest information without signing in again or assuming that cached information is current.</p>
+      </section>
+      <section>
+        <h2>Design</h2>
+        <p>In v3.1.5, <code>cli.py</code> dispatches <code>ls --offline</code> and <code>show --offline</code> before the authenticated path. It reads the saved context from <code>state.py</code> and looks up the relevant cached list or detail using the selected contest and, where needed, the selected task. Changing the contest clears the dependent task and submission selections.</p>
+        <p>A cache hit is labeled as cached with unknown freshness. If an entry needed by the command is missing, the CLI returns an error with refresh guidance instead of treating the gap as a current result or silently going online.</p>
+      </section>
+      <section>
+        <h2>My contributions</h2>
+        <p>I added <a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli/commit/a1bc320">offline browsing, cache controls, and regression tests</a>. I also <a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli/commit/60033e4">serialized context mutations</a> so that separate client processes take turns reading and updating the saved selection and cache.</p>
+      </section>
+      <section>
+        <h2>Evidence</h2>
+        <p>I invoked the release's <code>ls --offline</code> path twice in a disposable state directory, with authentication set to fail if called. The seeded cache listed a synthetic task and exited with code 0. Removing its cache while retaining the contest selection produced refresh guidance and exit code 1. This is the displayed output, in run order:</p>
+        <figure>
+          <pre id="offline-output"><code>[cached; freshness unavailable]
+[1] Synthetic Task
+
+Error: no cached tasks are available for demo/portfolio; run `naij ls` without --offline to refresh.
+</code></pre>
+          <figcaption>Synthetic fixture; no account or live contest data</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Limitations</h2>
+        <p>The CLI is a client. This work does not establish ownership of the judging service, contest platform, or container infrastructure. Offline output depends on what the client saved earlier; this fixture says nothing about current results or the live service.</p>
+      </section>
+      <section>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli">Nitro AI Judge CLI source repository</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli/releases/tag/v3.1.5">v3.1.5 release</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli/blob/4c9f99ce49b8122b21b6d7f2ba88386da4ae514d/src/nitro_ai_judge_cli/cli.py#L254-L367">Pinned cache lookup and offline dispatcher</a></li>
+          <li><a href="https://raw.githubusercontent.com/MihneaTeodorStoica/nitro-ai-judge-cli/4c9f99ce49b8122b21b6d7f2ba88386da4ae514d/src/nitro_ai_judge_cli/state.py">Pinned client state and selection handling (Python source)</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli/blob/4c9f99ce49b8122b21b6d7f2ba88386da4ae514d/tests/test_cli.py#L596-L705">Pinned offline browsing tests</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

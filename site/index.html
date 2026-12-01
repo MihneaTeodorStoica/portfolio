@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical Project Portfolio · Mihnea-Teodor Stoica</title>
+  <meta name="description" content="Three engineering case studies by Mihnea-Teodor Stoica: recursive embeddings, an offline terminal client, and adaptive display brightness.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell"><a href="./" aria-current="page">Portfolio <span>· Mihnea-Teodor Stoica</span></a></div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <div class="intro measure">
+      <h1>Technical Project Portfolio</h1>
+      <p>I built a recursive embedding model, an offline browsing mode for a terminal judging client, and an adaptive brightness controller for KDE Plasma.</p>
+    </div>
+    <ol class="projects" aria-label="Projects">
+      <li>
+        <h2><a href="projects/recursive-geodesic-composition/">Recursive Geodesic Composition</a></h2>
+        <p>Can a learned merge preserve more information about four ordered child embeddings than pooling does?</p>
+        <p class="evidence-note"><strong>Evidence:</strong> In the published 606-document reconstruction comparison, both pooling baselines scored higher than the learned merger.</p>
+      </li>
+      <li>
+        <h2><a href="projects/nitro-ai-judge-cli/">Nitro AI Judge CLI</a></h2>
+        <p>How can a terminal client browse saved contest data without implying that the data is current?</p>
+        <p class="evidence-note"><strong>Evidence:</strong> The v3.1.5 client lists a cached synthetic task and reports when the cache needs a refresh.</p>
+      </li>
+      <li>
+        <h2><a href="projects/sunlight/">Sunlight</a></h2>
+        <p>How should a desktop brightness controller return to its automatic target after a manual adjustment?</p>
+        <p class="evidence-note"><strong>Evidence:</strong> With a 30-minute half-life, a synthetic 20% manual setting headed toward an 80% target yields a 50% suggestion at 30 minutes.</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

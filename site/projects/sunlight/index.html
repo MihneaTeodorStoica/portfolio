@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunlight · Technical Project Portfolio</title>
+  <meta name="description" content="A KDE Plasma brightness controller with local learning, a solar-elevation fallback, and a synthetic preference-decay check.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell"><a href="../../">Portfolio <span>· Mihnea-Teodor Stoica</span></a></div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <p class="back"><a href="../../">Back to projects</a></p>
+    <article>
+      <h1>Sunlight</h1>
+      <section>
+        <h2>Motivation</h2>
+        <p>When I change a display's brightness by hand, automatic control should not immediately undo it. Sunlight keeps the manual setting as a temporary preference and lets it fade toward the automatic target.</p>
+      </section>
+      <section>
+        <h2>Design</h2>
+        <p>A KDE Plasma 6 tray shows status and settings. A systemd user timer runs the controller once a minute. The controller reads the available displays and sets their brightness separately through PowerDevil's session D-Bus service.</p>
+        <p>The baseline uses modeled outdoor illumination when recent solar-radiation data is available and falls back to solar elevation when it is not. Optional learning uses three inputs: log-scaled estimated illuminance and the sine and cosine of local time, so that midnight does not create a discontinuity. A 3→8→1 network with eight <code>tanh</code> hidden units predicts a residual from manual choices. The controller clamps the corrected prediction to the configured brightness bounds.</p>
+        <p>Status reports that automatic prediction separately from the current display setting. During an update, the controller first blends the prediction with the last manual setting, then applies a time-based rate limit and rounds to a display step before requesting a D-Bus write. The blended suggestion is not the output sent to the display.</p>
+      </section>
+      <section>
+        <h2>My contributions</h2>
+        <p>I implemented the tray, timer and per-display controller, including the fallback and local preference model. I added controller tests that exercise the time features, bounds, stale-weather behavior and manual adaptation without accessing the desktop.</p>
+      </section>
+      <section>
+        <h2>Evidence</h2>
+        <p>I evaluated the pinned controller's <code>suggested_target</code> function at each whole minute from 0 to 120. The synthetic input sets brightness manually to 20%, holds the automatic target at 80%, and gives the manual influence a 30-minute half-life. The plotted percentages are on the controller's brightness-setting scale, not measured light output.</p>
+        <figure>
+          <img src="../../assets/sunlight-step.svg" width="500" height="288" alt="Synthetic suggestion approaches an 80% target: 20% at 0 minutes, 50% at 30 minutes and 65% at 60 minutes after a manual change. Half-life 30 minutes; no display measurement.">
+          <figcaption>Synthetic suggestion with a 30-minute half-life: 20% at 0 minutes, 50% at 30 minutes and 65% at 60 minutes. This is the suggestion before output rate limiting, not a physical brightness trajectory.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Limitations</h2>
+        <p>The illumination estimate is not a sensor reading of indoor lux. Sunlight cannot control displays that PowerDevil cannot control. The synthetic checks do not measure comfort, emitted light, or hardware compatibility across distributions.</p>
+        <p>Learning state stays on the machine. Approximate location and weather requests use third-party providers: ipwho.is sees the public IP address, and Open-Meteo receives the approximate coordinates and sees the IP address.</p>
+      </section>
+      <section>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://github.com/MihneaTeodorStoica/sunlight">Sunlight source repository</a></li>
+          <li><a href="https://mihneateodorstoica.github.io/sunlight/">Public Sunlight project demo</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/sunlight/blob/5a4ad48dcceebf73dfe91c447bdba60ad04e9980/bin/brightness-tray">Pinned KDE tray interface</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/sunlight/blob/5a4ad48dcceebf73dfe91c447bdba60ad04e9980/systemd/scheduled-display-brightness.timer">Pinned systemd user timer</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/sunlight/blob/5a4ad48dcceebf73dfe91c447bdba60ad04e9980/bin/scheduled-display-brightness">Pinned brightness controller</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/sunlight/blob/5a4ad48dcceebf73dfe91c447bdba60ad04e9980/tests/test_controller.py">Pinned controller tests</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

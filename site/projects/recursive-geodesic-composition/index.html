@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recursive Geodesic Composition · Technical Project Portfolio</title>
+  <meta name="description" content="A same-space recursive embedding merger and a matched reconstruction experiment that favored pooling.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell"><a href="../../">Portfolio <span>· Mihnea-Teodor Stoica</span></a></div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <p class="back"><a href="../../">Back to projects</a></p>
+    <article>
+      <h1>Recursive Geodesic Composition</h1>
+      <section>
+        <h2>Motivation</h2>
+        <p>Pooling a sequence of text embeddings produces one fixed-size vector, but it does not explicitly preserve the children's order. I wanted to test whether a learned merge could retain more about those children without enlarging the parent vector.</p>
+      </section>
+      <section>
+        <h2>Design</h2>
+        <p>The merger takes a contiguous group of child embeddings and emits one parent vector in the same embedding space. The token-weighted anchor normalizes the children, averages them in proportion to their token counts, and normalizes the result to unit length. <code>compose_anchor</code> expresses that pooling operation. <code>GeodesicMerge.merge</code> uses the ordered children to predict an update, projects it onto the tangent plane at the anchor, and moves along the unit sphere instead of adding an unconstrained vector.</p>
+        <p><code>recursive_reduce</code> reuses each parent as a child at the next level and passes along its group's total token count. A trailing singleton moves to the next level unchanged.</p>
+        <figure>
+          <img src="../../assets/five-leaf-reduction.svg" width="500" height="252" alt="Five leaves in order. Leaves 1–4 merge into one parent. Leaf 5 carries forward unchanged. The two surviving nodes merge into one root.">
+          <figcaption>Schematic of the pinned reducer with a maximum group size of four and five input embeddings. The root has the same vector dimension as each leaf.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>My contributions</h2>
+        <p>I implemented the geodesic merger and recursive reducer, added the matched V1 K4 pooling experiment and its tests, and wrote the manuscript in the linked paper release. The <a href="https://github.com/MihneaTeodorStoica/recursive-geodesic-composition/commit/6a74552">experiment commit</a> records the harness, tests, and result artifact.</p>
+      </section>
+      <section>
+        <h2>Evidence</h2>
+        <p>Each matched probe received only a frozen parent vector and tried to reconstruct the four normalized child embeddings in their original slots. The probes used identical initialization and minibatch schedules. Each document's score is the mean of four ordered-child cosine similarities: unitless, with higher meaning closer to the original children. The pooled result uses 606 official exact-K4 source documents across four corpora. Here, exact K4 means exactly four child embeddings per document.</p>
+        <div class="table-scroll" role="region" aria-label="Scrollable reconstruction results" tabindex="0">
+          <table id="probe-results">
+            <caption>Published matched V1 K4 reconstruction results</caption>
+            <thead>
+              <tr><th scope="col">Parent method</th><th scope="col">Mean ordered-child cosine</th><th scope="col">Learned V1 minus method</th><th scope="col">95% paired interval</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Unweighted pooling</th><td>0.91232</td><td>−0.004215</td><td>[−0.004710, −0.003749]</td></tr>
+              <tr><th scope="row">Token-weighted pooling</th><td>0.91018</td><td>−0.002075</td><td>[−0.002227, −0.001935]</td></tr>
+              <tr><th scope="row">Learned V1 merger</th><td>0.90810</td><td>Not applicable</td><td>Not applicable</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The learned merger scored below both baselines. The difference columns subtract each baseline from learned V1 in the same unitless cosine measure. The intervals use 2,000 paired bootstrap resamples of source documents.</p>
+      </section>
+      <section>
+        <h2>Limitations</h2>
+        <p>This measures ordered reconstruction by a probe, not document retrieval. It compares one frozen V1 merger against two pooling methods on this population and protocol. It does not establish how other releases, seeds, or tasks compare. The numbers are from the published artifact; the experiment was not independently rerun. A GitHub paper release does not establish peer review or acceptance.</p>
+      </section>
+      <section>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://github.com/MihneaTeodorStoica/recursive-geodesic-composition">Recursive Geodesic Composition source repository</a></li>
+          <li><a href="https://github.com/MihneaTeodorStoica/recursive-geodesic-composition/releases/tag/v3.3-paper">v3.3-paper manuscript release</a></li>
+          <li><a href="https://raw.githubusercontent.com/MihneaTeodorStoica/recursive-geodesic-composition/f90956d29d29a46596d7073ffc3a181bf2695040/src/recursive_geodesic_composition/architecture.py">Pinned merger and recursive reducer (Python source)</a></li>
+          <li><a href="https://raw.githubusercontent.com/MihneaTeodorStoica/recursive-geodesic-composition/f90956d29d29a46596d7073ffc3a181bf2695040/results/v1_k4_matched_pooling/RESULTS.json">Pinned matched reconstruction results (JSON)</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
